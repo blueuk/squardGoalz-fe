@@ -967,7 +967,7 @@ export default function TeamTab({ focusPayment = false, onFocused, myMemberUid }
 
       {/* Sub Tab Navigation (Toss Segmented Control) */}
       <div style={{
-        position: 'sticky', top: 0, zIndex: 50, backgroundColor: '#fff',
+        position: 'sticky', top: 'calc(50px + env(safe-area-inset-top, 0px))', zIndex: 50, backgroundColor: '#fff',
         padding: '12px 20px', borderBottom: '1px solid #f2f4f6',
         boxShadow: '0 2px 8px rgba(0,0,0,0.02)'
       }}>

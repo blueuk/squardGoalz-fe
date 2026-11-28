@@ -1,8 +1,8 @@
-/* 토스트 (하단 탭바 50px 위) */
+/* 토스트 (하단 탭 + 아이폰 독 위) */
 .app-toast {
   position: fixed;
   left: 50%;
-  bottom: calc(50px + 1rem + env(safe-area-inset-bottom, 0px));
+  bottom: calc(var(--tabbar-h, 56px) + var(--dock-h, 0px) + 1rem);
   transform: translateX(-50%);
   z-index: 11000;
   width: max-content;
