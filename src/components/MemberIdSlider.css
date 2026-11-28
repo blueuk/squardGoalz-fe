@@ -24,7 +24,7 @@
   justify-content: center;
   flex: 0 0 100%;
   box-sizing: border-box;
-  padding: 0 8px; /* 카드 그림자 자리만 남기고 선수단 박스 폭에 맞춤 */
+  padding: 0 20px; /* 슬라이더를 넓힌 20px 만큼 다시 들여서 카드 폭 = 선수단 박스 안쪽 폭 (펼친 능력치 칸과 같음) */
   scroll-snap-align: center;
   scroll-snap-stop: always; /* 세게 밀어도 한 장씩 넘어감 */
 }
@@ -271,7 +271,7 @@
   margin-top: 16px;
   padding: 16px;
   border: 1.5px solid var(--toss-blue);
-  border-radius: 16px;
+  border-radius: 18px; /* 선수 카드와 같은 모서리 */
   background: #fff;
 }
 
