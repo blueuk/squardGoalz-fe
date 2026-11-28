@@ -6,10 +6,7 @@ import {
   arrangeTeams, getOverflowInfo, groupPastMatches, trimFixedTeams, MAX_TEAM_COUNT, MIN_TEAM_SIZE, MAX_TEAM_SIZE,
   type ArrangedMember, type ArrangeParticipant, type FixedTeams, type PastArrangeRow
 } from './teamArrangeUtils';
-import orangeTeam from '../img/orangeTeam.png';
-import greenTeam from '../img/greenTeam.png';
-import blueTeam from '../img/blueTeam.png';
-import pinkTeam from '../img/pinkTeam.png';
+import ArrangedTeams, { TEAM_STYLES } from './ArrangedTeams';
 import ArrangeFixBoard from './ArrangeFixBoard';
 import { copyText } from './clipboard';
 import { KAKAO_TEXT_LIMIT, shareKakaoText } from './kakaoShare';
@@ -23,13 +20,6 @@ import Emoji from './Emoji';
 
 const TEAM_UID = 'df743e05-9440-4c1e-bfdb-fa07159ef0c9';
 
-// team_no 1~4 순서
-const TEAM_STYLES = [
-  { name: '주황', img: orangeTeam, color: '#ff6b1a' },
-  { name: '형광', img: greenTeam, color: '#2ecc71' },
-  { name: '블루', img: blueTeam, color: '#3182f6' },
-  { name: '핑크', img: pinkTeam, color: '#ff5c9a' },
-];
 
 const DEFAULT_LOCATION = { name: '월문3리 풋살구장', lat: 37.58, lon: 127.24 };
 const WEATHER_HOURS = 3; // 종료시간이 없으므로 시작시간부터 3개(2시간) 표시
@@ -364,39 +354,13 @@ export default function HomeMatchCard({ onGoSchedule }: { onGoSchedule: () => vo
   };
 
   // ── 렌더링 ────────────────────────────────────────────────────────────────
-  const renderTeams = (members: ArrangedMember[], showStats = false) => {
-    const teamNos = [...new Set(members.map(m => m.team_no))].sort((a, b) => a - b);
-    return (
-      <div className="arrange-teams">
-        {teamNos.map(no => {
-          const style = TEAM_STYLES[no - 1] ?? TEAM_STYLES[0];
-          const teamMembers = members.filter(m => m.team_no === no).sort((a, b) => a.keeper_order - b.keeper_order);
-          return (
-            <div key={no} className="arrange-team" style={{ borderTopColor: style.color }}>
-              <div className="arrange-team-head" style={{ color: style.color }}>
-                {style.name}팀 <span className="arrange-team-count">{teamMembers.length}명</span>
-              </div>
-              {showStats && <div className="arrange-team-stats">{renderTeamStats(teamMembers)}</div>}
-              <ul className="arrange-team-list">
-                {teamMembers.map(m => (
-                  <li key={m.member_uid}>
-                    {/* 유니폼 이미지 안에 키퍼 순번 */}
-                    <span className="arrange-jersey">
-                      <img src={style.img} alt="" />
-                      <span className="arrange-jersey-no">{m.keeper_order}</span>
-                    </span>
-                    <span className="arrange-name" style={{ backgroundColor: style.color }}>
-                      {showStats && m.fixed && <span title="미리 지정한 선수" className="fixed-pin"><Icon name="push-pin" weight="fill" size={16} /></span>}{m.member_name}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          );
-        })}
-      </div>
-    );
-  };
+  const renderTeams = (members: ArrangedMember[], showStats = false) => (
+    <ArrangedTeams
+      members={members}
+      renderStats={showStats ? renderTeamStats : undefined}
+      renderBadge={m => (showStats && m.fixed ? <span title="미리 지정한 선수" className="fixed-pin"><Icon name="push-pin" weight="fill" size={16} /></span> : null)}
+    />
+  );
 
   // 미리보기 전용: 포지션 구성
   const renderTeamStats = (teamMembers: ArrangedMember[]) => POSITIONS
