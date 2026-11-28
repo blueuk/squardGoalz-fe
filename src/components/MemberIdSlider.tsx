@@ -6,10 +6,11 @@ interface Props<T extends { member_uid: string }> {
   members: T[];
   renderCard: (member: T) => ReactNode;
   onCurrentChange?: (memberUid: string) => void; // 넘겨서 가운데 카드가 바뀌면 알림
+  emptyText?: string;
 }
 
 // 선수 신분증 카드 가로 슬라이더: 손가락으로 넘기거나 PC에서는 화살표로 이동 (한 장씩 맞춰 멈춤)
-export default function MemberIdSlider<T extends { member_uid: string }>({ members, renderCard, onCurrentChange }: Props<T>) {
+export default function MemberIdSlider<T extends { member_uid: string }>({ members, renderCard, onCurrentChange, emptyText = '등록된 선수가 없습니다.' }: Props<T>) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
 
@@ -48,7 +49,7 @@ export default function MemberIdSlider<T extends { member_uid: string }>({ membe
   };
 
   if (members.length === 0) {
-    return <p className="id-slider-empty">등록된 선수가 없습니다.</p>;
+    return <p className="id-slider-empty">{emptyText}</p>;
   }
 
   return (

@@ -400,7 +400,11 @@ const formatDt = (dt?: string) =>
 const sortTerminated = (list: TeamMember[]) =>
   [...list].sort((a, b) => (b.terminate_dt || '').localeCompare(a.terminate_dt || ''));
 
-export default function TeamTab({ focusPayment = false, onFocused }: { focusPayment?: boolean; onFocused?: () => void }) {
+export default function TeamTab({ focusPayment = false, onFocused, myMemberUid }: { focusPayment?: boolean; onFocused?: () => void; myMemberUid?: string }) {
+  // 선수단 이름 검색 (포함 검색)
+  const [squadQuery, setSquadQuery] = useState('');
+  const [squadSearchOpen, setSquadSearchOpen] = useState(false);
+  const closeSquadSearch = () => { setSquadQuery(''); setSquadSearchOpen(false); };
   const { can } = usePermission();
   const canTeamEdit = can('team.edit');
   const canPaymentEdit = can('payment.edit');
@@ -415,6 +419,11 @@ export default function TeamTab({ focusPayment = false, onFocused }: { focusPaym
   const [teamAccounts, setTeamAccounts] = useState<TeamAccount[]>([]);
   const [payments, setPayments] = useState<Payment[]>([]);
   const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
+  // 선수단 카드 순서: 검색어가 이름에 들어간 선수만, 로그인한 본인 카드를 맨 앞에
+  const squadQ = squadQuery.trim().toLowerCase();
+  const squadFiltered = squadQ ? teamMembers.filter(m => m.member_name.toLowerCase().includes(squadQ)) : teamMembers;
+  const myCard = myMemberUid ? squadFiltered.find(m => m.member_uid === myMemberUid) : undefined;
+  const squadList = myCard ? [myCard, ...squadFiltered.filter(m => m !== myCard)] : squadFiltered;
   const [memberScores, setMemberScores] = useState<MemberScore[]>([]);
   const [expandedMemberUid, setExpandedMemberUid] = useState<string | null>(null);
 
@@ -1196,8 +1205,17 @@ export default function TeamTab({ focusPayment = false, onFocused }: { focusPaym
                   </p>
                 </div>
                 <div className="squad-header-actions">
-                  <span style={{ backgroundColor: '#f2f4f6', padding: '6px 12px', borderRadius: '14px', fontSize: '13px', fontWeight: 'bold', color: '#4e5968' }}>
-                    총 {teamMembers.length}명
+                  <button
+                    type="button"
+                    className={`ui-btn ui-btn-icon ${squadSearchOpen ? 'ui-btn-secondary' : 'ui-btn-neutral'}`}
+                    onClick={() => (squadSearchOpen ? closeSquadSearch() : setSquadSearchOpen(true))}
+                    aria-label={squadSearchOpen ? '검색 닫기' : '선수 이름 검색'}
+                    aria-expanded={squadSearchOpen}
+                  >
+                    <Icon name="magnifying-glass" size={18} />
+                  </button>
+                  <span className="ui-label">
+                    {squadQuery.trim() ? `${squadList.length} / ` : ''}총 {teamMembers.length}명
                   </span>
                   {canMember && (
                     <button className="ui-btn ui-btn-sm ui-btn-secondary" onClick={() => setShowAddMember(true)}>
@@ -1228,9 +1246,33 @@ export default function TeamTab({ focusPayment = false, onFocused }: { focusPaym
                 </div>
               )}
 
-              {/* Member List: 신분증 모양 카드 슬라이더 */}
+              {/* 이름 검색: 이름에 글자가 들어가면 보임 (대소문자 무시) */}
+              {squadSearchOpen && (
+              <div className="squad-search">
+                <Icon name="magnifying-glass" size={20} className="squad-search-icon" />
+                <input
+                  className="ui-input squad-search-input"
+                  type="search"
+                  inputMode="search"
+                  enterKeyHint="search"
+                  placeholder="선수 이름 검색"
+                  aria-label="선수 이름 검색"
+                  value={squadQuery}
+                  autoFocus
+                  onChange={e => setSquadQuery(e.target.value)}
+                  onKeyDown={e => { if (e.key === 'Escape') closeSquadSearch(); }}
+                />
+                <button type="button" className="ui-btn ui-btn-icon ui-btn-neutral squad-search-clear" onClick={closeSquadSearch} aria-label="검색 닫기">
+                  <Icon name="x" size={16} />
+                </button>
+              </div>
+              )}
+
+              {/* Member List: 신분증 모양 카드 슬라이더 (본인 카드가 맨 앞) */}
               <MemberIdSlider
-                members={teamMembers}
+                key={squadQuery.trim()}
+                members={squadList}
+                emptyText={`'${squadQuery.trim()}' 이름의 선수가 없어요.`}
                 onCurrentChange={uid => {
                   // 펼친 채로 넘기면 펼친 능력치도 지금 카드 선수로 (점수 수정 중이면 그대로 둠)
                   if (!editingMemberUid) setExpandedMemberUid(prev => (prev && prev !== uid ? uid : prev));
@@ -1251,7 +1293,7 @@ export default function TeamTab({ focusPayment = false, onFocused }: { focusPaym
                       <div className="id-card-band">
                         <img src={teamLogoImg} alt="" />
                         <span>풋고추FC</span>
-                        <em>PLAYER</em>
+                        <em>{member.member_uid === myMemberUid ? 'MY CARD' : 'PLAYER'}</em>
                       </div>
                       <div className="id-card-body">
                         <div className="id-card-main">
