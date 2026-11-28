@@ -875,11 +875,15 @@ h2 {
     white-space: normal;
 }
 
+/* 머리줄 · 본문 · 하단 탭을 세로로: 본문이 짧아도 하단 탭은 화면 바닥에 */
 .app-container { 
+  display: flex;
+  flex-direction: column;
   width: 100%; 
   max-width: 1200px; 
   margin: 0 auto; 
   min-height: 100vh; 
+  min-height: 100dvh;
   background-color: var(--toss-bg); 
   position: relative; 
 }
@@ -1025,17 +1029,19 @@ h2 {
     vertical-align: middle;
 }
 
+/* 머리줄 · 하단 탭은 fixed 대신 sticky:
+   아이폰 사파리는 스크롤할 때 fixed 요소가 내용과 함께 밀려 올라가는 문제가 있어
+   페이지 흐름 안에서 위·아래에 붙는 sticky 로 둠 (모든 브라우저 같은 동작) */
 .app-header {
-    position: fixed;
+    position: sticky;
+    position: -webkit-sticky;
     top: 0;
-    left: 50%;
-    transform: translateX(-50%);
     z-index: 1000;
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     gap: 8px;
     width: 100%;
-    max-width: 1200px;
     height: calc(50px + env(safe-area-inset-top, 0px));
     padding: env(safe-area-inset-top, 0px) 16px 0;
     border-bottom: 1px solid var(--gray-200);
@@ -1056,22 +1062,23 @@ h2 {
 
 /* 본문: 위는 머리줄, 아래는 하단 탭 + 독 + 16 만큼 비움 */
 .app-main {
-    min-height: 100vh;
-    padding: calc(60px + env(safe-area-inset-top, 0px)) 20px calc(var(--tabbar-h) + var(--dock-h) + 16px);
+    flex: 1 0 auto;
+    min-height: 0;
+    overflow: visible;
+    padding: 10px 20px 16px;
     background: var(--gray-50);
 }
 
 /* 하단 탭: 탭(56) 아래 padding 으로 아이폰 홈 막대 자리(독)를 같은 흰색으로 채움 */
 .tabbar {
-    position: fixed;
+    position: sticky;
+    position: -webkit-sticky;
     bottom: 0;
-    left: 50%;
-    transform: translateX(-50%);
     z-index: 1000;
+    flex-shrink: 0;
     display: grid;
     grid-template-columns: repeat(5, 1fr);
     width: 100%;
-    max-width: 1200px;
     height: calc(var(--tabbar-h) + var(--dock-h));
     padding-bottom: var(--dock-h);
     border-top: 1px solid var(--gray-200);
