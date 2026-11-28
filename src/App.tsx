@@ -426,7 +426,7 @@ function App() {
               <CalendarTab teamUid="df743e05-9440-4c1e-bfdb-fa07159ef0c9" members={rates} />
             )}
 
-            {activeTab === 'TEAM' && <TeamTab focusPayment={deepLink === 'payment'} onFocused={() => setDeepLink(null)} />}
+            {activeTab === 'TEAM' && <TeamTab focusPayment={deepLink === 'payment'} onFocused={() => setDeepLink(null)} myMemberUid={myInfo?.member_uid} />}
 
             {activeTab === 'MY' && user && (
               <MyTab user={user} myInfo={myInfo} onStatusChanged={fetchRates} onLogout={handleLogout} />
