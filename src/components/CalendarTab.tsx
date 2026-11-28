@@ -4,6 +4,7 @@ import SoccerBallLoader from './SoccerBallLoader';
 import './CalendarTab.css';
 import { usePermission } from '../permissions';
 import { statusLabelClass } from './ui';
+import ArrangedTeams, { type TeamRow } from './ArrangedTeams';
 import Icon from './Icon';
 import { showAlert } from './Dialog';
 import Select from './Select';
@@ -66,6 +67,21 @@ const CalendarTab: React.FC<CalendarTabProps> = ({ teamUid, members }) => {
   // Global loading state for CalendarTab
   const [isLoading, setIsLoading] = useState(true);
   const [loadingMessage, setLoadingMessage] = useState('일정 정보를 불러오는 중...');
+
+  // 선택한 일정의 팀 배정 이력 (없으면 빈 목록)
+  const [arrangement, setArrangement] = useState<TeamRow[]>([]);
+  const [arrangeLoading, setArrangeLoading] = useState(false);
+  const arrangeVoteSeq = selectedSchedule?.vote_seq as number | undefined;
+  useEffect(() => {
+    if (arrangeVoteSeq == null) { setArrangement([]); return; }
+    let alive = true;
+    setArrangeLoading(true);
+    api.get('/teamArrange/search', { params: { team_uid: teamUid, vote_seq: arrangeVoteSeq } })
+      .then(res => { if (alive) setArrangement(Array.isArray(res.data) ? res.data : []); })
+      .catch(() => { if (alive) setArrangement([]); })
+      .finally(() => { if (alive) setArrangeLoading(false); });
+    return () => { alive = false; };
+  }, [arrangeVoteSeq, teamUid]);
 
   const fetchVotesLocal = async (voteSeq: number) => {
     try {
@@ -622,7 +638,7 @@ const CalendarTab: React.FC<CalendarTabProps> = ({ teamUid, members }) => {
           </div>
 
           {isEditMode && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', borderTop: '1px solid #eee', paddingTop: '20px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '20px', borderTop: '1px solid var(--gray-200)', paddingTop: '20px' }}>
               {canVote && (<>
               <div style={{ fontSize: 'calc(12px * var(--scale-factor, 1))', fontWeight: 'bold', color: '#4e5968', marginBottom: '2px' }}>
                 선택 팀원 상태 변경
@@ -785,6 +801,23 @@ const CalendarTab: React.FC<CalendarTabProps> = ({ teamUid, members }) => {
       </div>
 
       {renderBottomPanel()}
+
+      {/* 선택한 일정의 배정된 팀 */}
+      {selectedSchedule && (
+        <div className="card" style={{ marginTop: '15px' }}>
+          <div className="card-title">
+            배정된 팀
+            {arrangement.length > 0 && <span className="ui-label">{arrangement.length}명</span>}
+          </div>
+          {arrangeLoading ? (
+            <p className="card-desc" style={{ textAlign: 'center', padding: '12px 0' }}>배정 이력을 불러오는 중...</p>
+          ) : arrangement.length > 0 ? (
+            <ArrangedTeams members={arrangement} />
+          ) : (
+            <p className="card-desc" style={{ textAlign: 'center', padding: '12px 0' }}>아직 이 일정에 배정된 팀이 없어요.</p>
+          )}
+        </div>
+      )}
 
       {showCancelModal && (
         <div className="ui-modal-overlay" onClick={() => !isCanceling && setShowCancelModal(false)}>
