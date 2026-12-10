@@ -3,6 +3,7 @@ import api from '../api';
 import Icon from './Icon';
 import PostPoll from './PostPoll';
 import PostScreen from './PostScreen';
+import PostShareButton from './PostShareButton';
 import { RichContent, linkify } from './richText';
 import { showAlert, showConfirm } from './Dialog';
 import { CATEGORY_LABEL, COMMENT_MAX, errorText, fullDate, type PostComment, type PostDetailData } from './postTypes';
@@ -138,11 +139,14 @@ export default function PostDetail({ postSeq, onClose, onEdit }: {
 
           <div className="post-actions">
             <LikeButton liked={post.liked} count={post.like_count} label="게시글" onClick={() => toggleLike('post', post.post_seq, !post.liked)} />
-            {post.can_pin && (
-              <button type="button" className="ui-btn ui-btn-text" onClick={() => togglePin(!post.pinned)} disabled={busy}>
-                <Icon name="push-pin" size={16} />{post.pinned ? '고정 해제' : '상단 고정'}
-              </button>
-            )}
+            <span className="ui-btn-group">
+              {post.can_pin && (
+                <button type="button" className="ui-btn ui-btn-text" onClick={() => togglePin(!post.pinned)} disabled={busy}>
+                  <Icon name="push-pin" size={16} />{post.pinned ? '고정 해제' : '상단 고정'}
+                </button>
+              )}
+              <PostShareButton post={post} />
+            </span>
           </div>
 
           <h4 className="post-comment-title">덧글 {post.comments.length}</h4>

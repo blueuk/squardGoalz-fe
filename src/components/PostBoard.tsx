@@ -27,13 +27,17 @@ const FILTERS: { key: Filter; label: string }[] = [
 ];
 
 // 소식 탭 게시판: 목록 카드 + 글 보기 · 글쓰기 · 로그(관리자) 전체 화면
-export default function PostBoard({ teamUid }: { teamUid: string }) {
+export default function PostBoard({ teamUid, openPostSeq, onOpened }: {
+  teamUid: string;
+  openPostSeq?: number | null; // 공유 링크로 들어오면 바로 열 글
+  onOpened?: () => void;
+}) {
   const { can } = usePermission();
   const [filter, setFilter] = useState<Filter>('all');
   const [posts, setPosts] = useState<PostSummary[]>([]);
   const [total, setTotal] = useState(0);
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
-  const [screen, setScreen] = useState<Screen | null>(null);
+  const [screen, setScreen] = useState<Screen | null>(() => (openPostSeq ? { type: 'detail', seq: openPostSeq } : null));
   const requestId = useRef(0); // 늦게 온 이전 응답은 버림
 
   // 이미 보이는 글(shown) 뒤로 이어 붙임. shown 이 비어 있으면 처음부터
@@ -53,6 +57,9 @@ export default function PostBoard({ teamUid }: { teamUid: string }) {
       if (id === requestId.current) setState('error');
     }
   }, [teamUid]);
+
+  // 한 번 열었으면 링크를 비워, 다른 탭에 다녀와도 다시 열리지 않게 함
+  useEffect(() => { if (openPostSeq) onOpened?.(); }, [openPostSeq, onOpened]);
 
   useEffect(() => { load('all', [], PAGE_SIZE); }, [load]);
 
