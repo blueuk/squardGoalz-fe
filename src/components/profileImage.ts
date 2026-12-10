@@ -5,7 +5,7 @@ const WEBP_QUALITY = 0.8;
 const JPEG_QUALITY = 0.85;             // WebP로 저장하지 못하는 브라우저용
 export const MAX_UPLOAD_BYTES = 100 * 1024; // 서버 제한과 같음
 
-const loadImage = (file: File) => new Promise<HTMLImageElement>((resolve, reject) => {
+export const loadImage = (file: File) => new Promise<HTMLImageElement>((resolve, reject) => {
   const url = URL.createObjectURL(file);
   const img = new Image();
   img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
@@ -13,7 +13,7 @@ const loadImage = (file: File) => new Promise<HTMLImageElement>((resolve, reject
   img.src = url;
 });
 
-const toBlob = (canvas: HTMLCanvasElement, type: string, quality: number) =>
+export const toBlob = (canvas: HTMLCanvasElement, type: string, quality: number) =>
   new Promise<Blob | null>(resolve => canvas.toBlob(resolve, type, quality));
 
 // 가운데를 기준으로 정사각형으로 잘라 PROFILE_SIZE로 줄인 WebP (지원하지 않으면 JPEG)

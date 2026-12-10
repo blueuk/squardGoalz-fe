@@ -3,7 +3,7 @@ import api from '../api';
 import Icon from './Icon';
 import PostScreen from './PostScreen';
 import PostPollForm, { newPoll, pollReady, toDraft, toPayload, type PollDraft } from './PostPollForm';
-import RichEditor from './RichEditor';
+import RichEditor, { type RichValue } from './RichEditor';
 import { textToHtml } from './richText';
 import { showAlert, showConfirm } from './Dialog';
 import { usePermission } from '../permissions';
@@ -25,17 +25,14 @@ export default function PostEditor({ teamUid, post, onClose, onSaved }: {
   }));
   const [category, setCategory] = useState<PostCategory>(first.category);
   const [title, setTitle] = useState(first.title);
-  // 본문을 고치기 전에는 글자 수를 원본에서 셈
-  const [body, setBody] = useState(() => ({
-    html: first.html,
-    text: first.html ? Array.from(new DOMParser().parseFromString(first.html, 'text/html').querySelectorAll('p'), p => p.textContent).join('\n') : '',
-    changed: false,
-  }));
+  const [body, setBody] = useState<RichValue>({ html: first.html, text: '', media: false });
+  const [bodyChanged, setBodyChanged] = useState(false);
+  const [uploading, setUploading] = useState(false); // 사진을 올리는 중에는 저장하지 않음
   const [poll, setPoll] = useState<PollDraft | null>(first.poll);
   const [saving, setSaving] = useState(false);
-  const changed = category !== first.category || title !== first.title || body.changed || JSON.stringify(poll) !== JSON.stringify(first.poll);
+  const changed = category !== first.category || title !== first.title || bodyChanged || JSON.stringify(poll) !== JSON.stringify(first.poll);
   const tooLong = body.text.length > CONTENT_MAX;
-  const ready = !!title.trim() && !!body.text.trim() && !tooLong && (!poll || pollReady(poll));
+  const ready = !!title.trim() && (!!body.text.trim() || body.media) && !tooLong && !uploading && (!poll || pollReady(poll));
 
   const close = async () => {
     if (changed && !(await showConfirm('작성 중인 내용이 사라집니다. 나갈까요?', { tone: 'danger', confirmText: '나가기' }))) return;
@@ -72,7 +69,7 @@ export default function PostEditor({ teamUid, post, onClose, onSaved }: {
           </div>
         )}
         <input className="ui-input" aria-label="제목" placeholder="제목" maxLength={TITLE_MAX} value={title} onChange={e => setTitle(e.target.value)} />
-        <RichEditor initialHtml={first.html} onChange={(html, text) => setBody({ html, text, changed: true })} />
+        <RichEditor teamUid={teamUid} initialHtml={first.html} onUploading={setUploading} onChange={(value, changed) => { setBody(value); if (changed) setBodyChanged(true); }} />
         <p className={`post-count${tooLong ? ' is-over' : ''}`}>{body.text.length.toLocaleString()} / {CONTENT_MAX.toLocaleString()}자</p>
 
         {poll ? (

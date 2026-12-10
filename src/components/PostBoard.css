@@ -188,6 +188,35 @@
   cursor: pointer;
 }
 
+.rich-tool:disabled {
+  color: var(--gray-300);
+  cursor: default;
+}
+
+.rich-tabs {
+  border-bottom: 1px solid var(--gray-100);
+}
+
+.rich-row-name {
+  flex: 0 0 34px;
+  padding-left: 10px;
+  color: var(--gray-600);
+  font-size: var(--fs-12);
+}
+
+.rich-address {
+  gap: 8px;
+  padding: 4px 10px;
+}
+
+.rich-uploading {
+  margin: 0;
+  padding: 4px 12px 6px;
+  color: var(--color-primary);
+  font-size: var(--fs-13);
+  font-weight: 600;
+}
+
 .rich-tool.on {
   background: var(--color-primary-soft);
   color: var(--color-primary);
@@ -209,6 +238,15 @@
   height: 20px;
   border-radius: 50%;
   background: var(--gray-800);
+}
+
+.rich-swatch.is-light {
+  border: 1px solid var(--gray-300);
+}
+
+.rich-swatch.is-none {
+  border: 1px solid var(--gray-300);
+  background: linear-gradient(to top right, #fff 46%, var(--red-500) 46% 54%, #fff 54%);
 }
 
 .rich-tool.on .rich-swatch {
@@ -285,6 +323,79 @@
 
 .post-content p {
   margin: 0;
+}
+
+.post-content ul,
+.post-content ol {
+  margin: 4px 0;
+  padding-left: 1.6em;
+}
+
+.post-content blockquote {
+  margin: 10px 0;
+  padding: 10px 14px;
+  border-radius: var(--r-12);
+  background: var(--gray-50);
+  color: var(--gray-700);
+}
+
+.post-content hr {
+  margin: 18px 0;
+  border: none;
+  border-top: 1px solid var(--gray-300);
+}
+
+.post-content img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 10px auto;
+  border-radius: var(--r-12);
+}
+
+.post-video,
+.rich-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin: 10px 0;
+  border: none;
+  border-radius: var(--r-12);
+  background: var(--gray-900);
+}
+
+/* 글쓰기 화면의 영상: 썸네일 + 재생 표시 */
+.rich-video {
+  position: relative;
+  overflow: hidden;
+}
+
+.rich-video > img {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: 0;
+  object-fit: cover;
+}
+
+.rich-video::after {
+  content: '▶';
+  position: absolute;
+  inset: 0;
+  width: 56px;
+  height: 40px;
+  margin: auto;
+  border-radius: 12px;
+  background: rgba(25, 31, 40, 0.8);
+  color: #fff;
+  font-size: 18px;
+  line-height: 40px;
+  text-align: center;
+}
+
+.rich-text .ProseMirror-selectednode {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .post-content a,

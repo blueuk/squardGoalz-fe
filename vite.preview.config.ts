@@ -7,8 +7,32 @@ import baseConfig from './vite.config.ts'
 const apiFile = path.resolve(__dirname, 'src/api.ts')
 const previewApiFile = path.resolve(__dirname, 'preview/previewApi.ts')
 
+// 미리보기에서 올린 게시글 사진: 이 컴퓨터의 개발 서버 메모리에만 있고 서버를 끄면 사라짐
+const images = new Map<string, { type: string; body: Buffer }>()
+
 export default mergeConfig(baseConfig, defineConfig({
   plugins: [
+    {
+      name: 'preview-post-image',
+      configureServer(server) {
+        server.middlewares.use('/team_post/image/', (req, res) => {
+          const id = (req.url ?? '').slice(1)
+          if (req.method === 'PUT') {
+            const chunks: Buffer[] = []
+            req.on('data', c => chunks.push(c))
+            req.on('end', () => {
+              images.set(id, { type: req.headers['content-type'] ?? '', body: Buffer.concat(chunks) })
+              res.end()
+            })
+            return
+          }
+          const image = images.get(id)
+          if (!image) res.statusCode = 404
+          else res.setHeader('Content-Type', image.type)
+          res.end(image?.body)
+        })
+      },
+    },
     {
       name: 'preview-api',
       enforce: 'pre',
