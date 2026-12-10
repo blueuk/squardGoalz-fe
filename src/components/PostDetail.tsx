@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import api from '../api';
 import Icon from './Icon';
 import PostPoll from './PostPoll';
 import PostScreen from './PostScreen';
 import PostShareButton from './PostShareButton';
+import SoccerBallLoader from './SoccerBallLoader';
 import { RichContent, linkify } from './richText';
 import { showAlert, showConfirm } from './Dialog';
 import { CATEGORY_LABEL, COMMENT_MAX, errorText, fullDate, type PostComment, type PostDetailData } from './postTypes';
@@ -23,27 +24,25 @@ export default function PostDetail({ postSeq, onClose, onEdit }: {
   onEdit: (post: PostDetailData) => void;
 }) {
   const [post, setPost] = useState<PostDetailData | null>(null);
+  const [viewCount, setViewCount] = useState(0); // 내 조회까지 포함한 수 (읽음 기록의 응답)
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [comment, setComment] = useState('');
   const [editing, setEditing] = useState<{ seq: number; text: string } | null>(null);
 
-  const load = useCallback(async () => {
-    try {
-      const res = await api.get('/team_post/detail', { params: { post_seq: postSeq } });
-      setPost(res.data);
-      setError('');
-    } catch (err) {
-      setError(errorText(err, '글을 불러오지 못했습니다.'));
-    }
-  }, [postSeq]);
-
-  // 읽음은 1인 1회만 서버에 기록됨. 기록한 뒤 불러와야 내 조회까지 포함됨
+  // 본문과 읽음 기록을 동시에 보내 기다리는 시간을 줄임. 읽음은 1인 1회만 서버에 기록됨
   useEffect(() => {
     let alive = true;
-    api.post('/team_post/view', { post_seq: postSeq }).catch(() => {}).then(() => { if (alive) load(); });
+    api.get('/team_post/detail', { params: { post_seq: postSeq } })
+      .then(res => { if (alive) setPost(res.data); })
+      .catch(err => { if (alive) setError(errorText(err, '글을 불러오지 못했습니다.')); });
+    api.post('/team_post/view', { post_seq: postSeq })
+      .then(res => { if (alive) setViewCount(res.data.view_count); })
+      .catch(() => {});
     return () => { alive = false; };
-  }, [postSeq, load]);
+  }, [postSeq]);
+
+  const setComments = (change: (list: PostComment[]) => PostComment[]) => setPost(prev => prev && { ...prev, comments: change(prev.comments) });
 
   // 서버 작업 한 건: 실패하면 이유를 알리고 false
   const run = async (work: () => Promise<unknown>, failText: string) => {
@@ -75,7 +74,7 @@ export default function PostDetail({ postSeq, onClose, onEdit }: {
 
   const togglePin = (pin: boolean) => run(async () => {
     await api.post('/team_post/pin', { post_seq: postSeq, pin });
-    await load();
+    setPost(prev => prev && { ...prev, pinned: pin });
   }, '상단 고정을 바꾸지 못했습니다.');
 
   const removePost = async () => {
@@ -83,10 +82,11 @@ export default function PostDetail({ postSeq, onClose, onEdit }: {
     if (await run(() => api.post('/team_post/delete', { post_seq: postSeq }), '글을 삭제하지 못했습니다.')) onClose();
   };
 
+  // 덧글은 글 전체를 다시 불러오지 않고 바뀐 것만 화면에 반영
   const saveComment = async (text: string, commentSeq?: number) => {
     const ok = await run(async () => {
-      await api.post('/team_post/comment/save', { post_seq: postSeq, comment_seq: commentSeq, content: text });
-      await load();
+      const { data } = await api.post('/team_post/comment/save', { post_seq: postSeq, comment_seq: commentSeq, content: text });
+      setComments(list => (commentSeq ? list.map(c => (c.comment_seq === commentSeq ? data : c)) : [...list, data]));
     }, '덧글을 저장하지 못했습니다.');
     if (ok && commentSeq) setEditing(null);
     else if (ok) setComment('');
@@ -96,7 +96,7 @@ export default function PostDetail({ postSeq, onClose, onEdit }: {
     if (!(await showConfirm('이 덧글을 삭제할까요?', { tone: 'danger', confirmText: '삭제' }))) return;
     run(async () => {
       await api.post('/team_post/comment/delete', { comment_seq: c.comment_seq });
-      await load();
+      setComments(list => list.filter(x => x.comment_seq !== c.comment_seq));
     }, '덧글을 삭제하지 못했습니다.');
   };
 
@@ -120,7 +120,7 @@ export default function PostDetail({ postSeq, onClose, onEdit }: {
       {error && !post ? (
         <p className="post-empty">{error}</p>
       ) : !post ? (
-        <p className="post-empty">글을 불러오는 중...</p>
+        <SoccerBallLoader inline message="글을 불러오는 중..." />
       ) : (
         <>
           <div className="post-labels">
@@ -131,7 +131,7 @@ export default function PostDetail({ postSeq, onClose, onEdit }: {
           <div className="post-meta">
             <b>{post.writer_name}</b>
             <span>{fullDate(post.create_dt)}</span>
-            <span>조회 {post.view_count}명</span>
+            <span>조회 {Math.max(post.view_count, viewCount)}명</span>
           </div>
           {post.update_dt && <p className="post-edited">{fullDate(post.update_dt)} 수정됨</p>}
           <RichContent content={post.content} html={post.html} />

@@ -959,6 +959,15 @@ h2 {
   z-index: 99999;
 }
 
+/* 화면 전체가 아니라 그 자리에만 보이는 로딩 */
+.loading-inline {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+}
+
 /* ── 회원가입 화면 ─────────────────────────────────────────────────────────
    기기 폭/글자 배율(--scale-factor)과 관계없이 밀리거나 넘치지 않도록 고정 크기 사용.
    입력창 글자는 16px 이상이어야 iOS에서 포커스 시 화면이 확대되지 않음 */

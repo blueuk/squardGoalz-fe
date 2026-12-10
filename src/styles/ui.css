@@ -557,3 +557,40 @@ img.emoji {
   pointer-events: none;
 }
 
+/* ── 페이지 번호 ─────────────────────────────────────────────── */
+.ui-pages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  margin-top: 12px;
+}
+.ui-pages button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: min(38px, 13%);
+  aspect-ratio: 1;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--gray-700);
+  font-size: calc(var(--fs-14) * var(--scale-factor, 1));
+  font-weight: 500;
+  cursor: pointer;
+}
+.ui-pages button[aria-current='page'] {
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 700;
+}
+.ui-pages button:disabled {
+  color: var(--gray-300);
+  cursor: default;
+}
+.ui-pages button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
