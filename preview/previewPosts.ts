@@ -19,6 +19,16 @@ export function createPreviewPosts(me: () => Promise<string>, manager: boolean) 
     },
     { post_seq: 2, category_cd: 'notice', title: '12월 경기 일정과 회비 안내', content: '12월 회비는 첫째 주까지 입금해주세요.\n\n경기 영상은 채널에서 볼 수 있습니다.\nhttps://www.youtube.com/@FC_GreeN_PeppeR', pinned: true, writer: '예시관리자', create_dt: '2026-12-01T09:30:27', update_dt: '2026-12-02T10:05:41', views: 24, likes: 8, liked: true, deleted: false },
   ];
+  // 페이지 확인용 예시 글
+  for (let i = 1; i <= 24; i++) {
+    posts.push({ post_seq: 10 + i, category_cd: i % 6 === 0 ? 'notice' : 'free', title: `예시 글 ${i}`, content: `${i}번째 예시 글입니다.`, pinned: false, writer: '예시회원', create_dt: `2026-11-${String(i).padStart(2, '0')}T10:00:00`, update_dt: null, views: i, likes: i % 4, liked: false, deleted: false });
+  }
+  // 실제 서버처럼 잠깐 기다림 (로딩 확인용)
+  const wait = () => new Promise(r => setTimeout(r, 600));
+  const commentView = (c: Row, name: string) => ({
+    comment_seq: c.comment_seq, content: c.content, writer_name: c.writer, create_dt: c.create_dt, update_dt: c.update_dt,
+    like_count: c.likes, liked: c.liked, can_edit: c.writer === name, can_delete: c.writer === name || manager,
+  });
   const comments: Row[] = [
     { comment_seq: 1, post_seq: 1, content: '저 갑니다', writer: '예시회원2', create_dt: '2026-12-06T21:20:33', update_dt: null, likes: 1, liked: false },
   ];
@@ -58,6 +68,7 @@ export function createPreviewPosts(me: () => Promise<string>, manager: boolean) 
   return {
     async get(path: string, params: Row = {}): Promise<unknown> {
       const name = await me();
+      await wait();
       if (path === '/team_post/list') {
         const rows = posts.filter(p => !p.deleted && (!params.category_cd || p.category_cd === params.category_cd))
           .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.post_seq - a.post_seq);
@@ -69,10 +80,7 @@ export function createPreviewPosts(me: () => Promise<string>, manager: boolean) 
         const own = p.writer === name;
         return {
           ...summary(p), content: p.content, html: !!p.html, poll: pollView(p.poll, name), liked: p.liked, can_edit: own, can_delete: own || manager, can_pin: manager,
-          comments: comments.filter(c => c.post_seq === p.post_seq).map(c => ({
-            comment_seq: c.comment_seq, content: c.content, writer_name: c.writer, create_dt: c.create_dt, update_dt: c.update_dt,
-            like_count: c.likes, liked: c.liked, can_edit: c.writer === name, can_delete: c.writer === name || manager,
-          })),
+          comments: comments.filter(c => c.post_seq === p.post_seq).map(c => commentView(c, name)),
         };
       }
       return [...logs];
@@ -120,9 +128,13 @@ export function createPreviewPosts(me: () => Promise<string>, manager: boolean) 
         return pollView(poll, name);
       }
       if (path === '/team_post/comment/save') {
-        const c = comments.find(x => x.comment_seq === body.comment_seq);
+        let c = comments.find(x => x.comment_seq === body.comment_seq);
         if (c) Object.assign(c, { content: body.content.trim(), update_dt: now() });
-        else comments.push({ comment_seq: ++seq, post_seq: body.post_seq, content: body.content.trim(), writer: name, create_dt: now(), update_dt: null, likes: 0, liked: false });
+        else {
+          c = { comment_seq: ++seq, post_seq: body.post_seq, content: body.content.trim(), writer: name, create_dt: now(), update_dt: null, likes: 0, liked: false };
+          comments.push(c);
+        }
+        return commentView(c, name);
       }
       if (path === '/team_post/comment/delete') comments.splice(comments.findIndex(c => c.comment_seq === body.comment_seq), 1);
       return { message: '(미리보기) 완료' };

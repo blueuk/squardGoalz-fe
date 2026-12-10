@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import api from '../api';
 import PostScreen from './PostScreen';
+import SoccerBallLoader from './SoccerBallLoader';
 import { RichContent } from './richText';
 import { CATEGORY_LABEL, errorText, fullDate, type PostLog } from './postTypes';
 
@@ -27,7 +28,7 @@ export default function PostLogScreen({ teamUid, onClose }: { teamUid: string; o
     <PostScreen title="게시글 로그" onClose={onClose}>
       <p className="card-desc">최근 100건입니다. 누르면 내용을 볼 수 있고, 수정·삭제는 바뀌기 전 내용이 보입니다.</p>
       {error ? <p className="post-empty">{error}</p>
-        : !logs ? <p className="post-empty">로그를 불러오는 중...</p>
+        : !logs ? <SoccerBallLoader inline message="로그를 불러오는 중..." />
         : logs.length === 0 ? <p className="post-empty">아직 로그가 없습니다.</p>
         : logs.map(l => (
           <details key={l.log_seq} className="post-log">

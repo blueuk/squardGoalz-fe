@@ -1,9 +1,11 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import api from '../api';
 import Icon from './Icon';
+import Pagination from './Pagination';
 import PostDetail from './PostDetail';
 import PostLogScreen from './PostLogScreen';
 import PostScreen from './PostScreen';
+import SoccerBallLoader from './SoccerBallLoader';
 import { showAlert } from './Dialog';
 import { usePermission } from '../permissions';
 import { CATEGORY_LABEL, shortDate, type PostCategory, type PostDetailData, type PostSummary } from './postTypes';
@@ -19,7 +21,7 @@ const PostEditor = lazy(() => import('./PostEditor').catch(async () => {
 type Filter = PostCategory | 'all';
 type Screen = { type: 'detail'; seq: number } | { type: 'edit'; post?: PostDetailData } | { type: 'log' };
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 5;
 const FILTERS: { key: Filter; label: string }[] = [
   { key: 'all', label: '전체' },
   { key: 'notice', label: CATEGORY_LABEL.notice },
@@ -36,22 +38,28 @@ export default function PostBoard({ teamUid, openPostSeq, onOpened }: {
   const [filter, setFilter] = useState<Filter>('all');
   const [posts, setPosts] = useState<PostSummary[]>([]);
   const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [screen, setScreen] = useState<Screen | null>(() => (openPostSeq ? { type: 'detail', seq: openPostSeq } : null));
   const requestId = useRef(0); // 늦게 온 이전 응답은 버림
 
-  // 이미 보이는 글(shown) 뒤로 이어 붙임. shown 이 비어 있으면 처음부터
-  const load = useCallback(async (category: Filter, shown: PostSummary[], limit: number) => {
+  const load = useCallback(async (category: Filter, wanted: number) => {
     const id = ++requestId.current;
+    const fetchPage = (p: number) => api.get('/team_post/list', {
+      params: { team_uid: teamUid, category_cd: category === 'all' ? undefined : category, offset: (p - 1) * PAGE_SIZE, limit: PAGE_SIZE },
+    });
     try {
-      const res = await api.get('/team_post/list', {
-        params: { team_uid: teamUid, category_cd: category === 'all' ? undefined : category, offset: shown.length, limit: Math.min(limit, 50) },
-      });
+      let current = wanted;
+      let res = await fetchPage(current);
+      // 마지막 페이지의 글이 모두 삭제됐으면 남은 마지막 페이지로
+      if (res.data.items.length === 0 && res.data.total > 0) {
+        current = Math.ceil(res.data.total / PAGE_SIZE);
+        res = await fetchPage(current);
+      }
       if (id !== requestId.current) return;
-      // 보는 사이 새 글이 올라와 순서가 밀리면 같은 글이 또 올 수 있어 걸러냄
-      const seen = new Set(shown.map(p => p.post_seq));
-      setPosts([...shown, ...(res.data.items as PostSummary[]).filter(p => !seen.has(p.post_seq))]);
+      setPosts(res.data.items);
       setTotal(res.data.total);
+      setPage(current);
       setState('ready');
     } catch {
       if (id === requestId.current) setState('error');
@@ -61,18 +69,19 @@ export default function PostBoard({ teamUid, openPostSeq, onOpened }: {
   // 한 번 열었으면 링크를 비워, 다른 탭에 다녀와도 다시 열리지 않게 함
   useEffect(() => { if (openPostSeq) onOpened?.(); }, [openPostSeq, onOpened]);
 
-  useEffect(() => { load('all', [], PAGE_SIZE); }, [load]);
+  useEffect(() => { load('all', 1); }, [load]);
 
-  const changeFilter = (next: Filter) => {
-    setFilter(next);
+  const show = (nextFilter: Filter, nextPage: number) => {
+    setFilter(nextFilter);
+    setPage(nextPage);
     setState('loading');
-    load(next, [], PAGE_SIZE);
+    load(nextFilter, nextPage);
   };
 
-  // 글을 보고 나오면 조회·좋아요·덧글 수가 바뀌었을 수 있어 보던 만큼 다시 불러옴
+  // 글을 보고 나오면 조회·좋아요·덧글 수가 바뀌었을 수 있어 보던 페이지를 다시 불러옴 (기존 목록을 보여주며 조용히)
   const backToList = () => {
     setScreen(null);
-    load(filter, [], Math.max(posts.length, PAGE_SIZE));
+    load(filter, page);
   };
 
   return (
@@ -91,16 +100,16 @@ export default function PostBoard({ teamUid, openPostSeq, onOpened }: {
 
       <div className="post-chips" role="group" aria-label="카테고리">
         {FILTERS.map(f => (
-          <button key={f.key} type="button" className="ui-chip" aria-pressed={filter === f.key} onClick={() => changeFilter(f.key)}>{f.label}</button>
+          <button key={f.key} type="button" className="ui-chip" aria-pressed={filter === f.key} onClick={() => show(f.key, 1)}>{f.label}</button>
         ))}
       </div>
 
       {state === 'loading' ? (
-        <p className="post-empty">글을 불러오는 중...</p>
+        <SoccerBallLoader inline message="글을 불러오는 중..." />
       ) : state === 'error' ? (
         <div className="post-empty">
           글을 불러오지 못했습니다.
-          <button type="button" className="ui-btn ui-btn-text" onClick={() => changeFilter(filter)}>다시 시도</button>
+          <button type="button" className="ui-btn ui-btn-text" onClick={() => show(filter, page)}>다시 시도</button>
         </div>
       ) : posts.length === 0 ? (
         <p className="post-empty">아직 올라온 글이 없습니다.</p>
@@ -127,17 +136,13 @@ export default function PostBoard({ teamUid, openPostSeq, onOpened }: {
           ))}
         </ul>
       )}
-      {state === 'ready' && posts.length < total && (
-        <button type="button" className="ui-btn ui-btn-md ui-btn-neutral ui-btn-block" onClick={() => load(filter, posts, PAGE_SIZE)}>
-          더 보기 ({posts.length} / {total})
-        </button>
-      )}
+      {state !== 'error' && <Pagination page={page} pageCount={Math.ceil(total / PAGE_SIZE)} onChange={p => show(filter, p)} label="게시글 페이지" />}
 
       {screen?.type === 'detail' && (
         <PostDetail postSeq={screen.seq} onClose={backToList} onEdit={post => setScreen({ type: 'edit', post })} />
       )}
       {screen?.type === 'edit' && (
-        <Suspense fallback={<PostScreen title="글쓰기" onClose={() => setScreen(null)}><p className="post-empty">에디터를 불러오는 중...</p></PostScreen>}>
+        <Suspense fallback={<PostScreen title="글쓰기" onClose={() => setScreen(null)}><SoccerBallLoader inline message="에디터를 불러오는 중..." /></PostScreen>}>
           <PostEditor
             teamUid={teamUid}
             post={screen.post}
