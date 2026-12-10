@@ -2,7 +2,9 @@
 // - 로그인: 가짜 세션 (?role=admin 관리자 / ?role=user 일반). 카카오 로그인은 운영 주소로만 돌아오므로 로컬에서 쓸 수 없음
 // - 조회(GET): 운영 서버 데이터를 그대로 읽음. 로그인이 필요한 조회는 빈 결과로 대신함
 // - 저장·삭제(POST): 서버로 보내지 않음 (운영 데이터가 바뀌지 않도록)
+// - 소식 탭 게시판: 브라우저 안의 가짜 게시판 (previewPosts.ts). 새로고침하면 처음으로 돌아감
 import axios from 'axios';
+import { createPreviewPosts } from './previewPosts';
 
 const real = axios.create({ withCredentials: true });
 const TEAM_UID = 'df743e05-9440-4c1e-bfdb-fa07159ef0c9';
@@ -11,7 +13,7 @@ const role = new URLSearchParams(window.location.search).get('role') === 'user' 
 
 const ALL_PERMISSIONS = [
   'arrange.manage', 'schedule.manage', 'vote.manage', 'schedule.past', 'team.edit', 'payment.edit',
-  'weight.manage', 'member.manage', 'member.terminated', 'score.view', 'score.edit', 'auth.manage',
+  'weight.manage', 'member.manage', 'member.terminated', 'score.view', 'score.edit', 'auth.manage', 'post.manage',
 ];
 const USER_PERMISSIONS = ['schedule.manage', 'vote.manage']; // 일반 역할 기본 권한
 
@@ -25,11 +27,14 @@ const getPreviewMember = () => {
 };
 const previewUserid = `preview-${role}`;
 
+const posts = createPreviewPosts(async () => (await getPreviewMember())?.member_name ?? '미리보기', role === 'admin');
+
 const ok = (data: unknown) => ({ data, status: 200, statusText: 'OK', headers: {}, config: {} });
 
 const api = {
   async get(url: string, config?: { params?: Record<string, unknown> }) {
     const path = url.split('?')[0];
+    if (path.startsWith('/team_post/')) return ok(await posts.get(path, config?.params));
     if (path === '/kakao/session') {
       return ok({ userid: previewUserid, nickname: role === 'admin' ? '미리보기 관리자' : '미리보기 일반' });
     }
@@ -66,6 +71,7 @@ const api = {
     }
   },
   async post(url: string, body?: unknown) {
+    if (url.startsWith('/team_post/')) return ok(await posts.post(url, body as Record<string, unknown>));
     console.info('[미리보기] 저장하지 않음:', url, body);
     return ok({ message: '(미리보기) 저장하지 않음', version: String(Date.now()), linked: true });
   },

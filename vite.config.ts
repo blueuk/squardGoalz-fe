@@ -14,6 +14,7 @@ export default defineConfig({
       '/vote': { target: 'http://8.235.113.192:8000', changeOrigin: true },
       '/team_member': { target: 'http://8.235.113.192:8000', changeOrigin: true },
       '/common_cd': { target: 'http://8.235.113.192:8000', changeOrigin: true },
+      '/team_post': { target: 'http://8.235.113.192:8000', changeOrigin: true },
       '/team_info': { target: 'http://8.235.113.192:8000', changeOrigin: true },
       '/stardium': { target: 'http://8.235.113.192:8000', changeOrigin: true },
       '/teamArrange': { target: 'http://8.235.113.192:8000', changeOrigin: true },
