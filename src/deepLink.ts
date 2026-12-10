@@ -1,11 +1,12 @@
 // 공유 링크로 들어왔을 때 열 화면 (예: /?go=payment → 팀 탭 입금 안내)
 // 로그인이 필요하면 카카오 로그인을 다녀오는 동안 sessionStorage 에 보관했다가 이어서 엶
 
-export type DeepLink = 'payment' | 'video';
+// post-12 는 소식 탭 12번 글
+export type DeepLink = 'payment' | 'video' | `post-${number}`;
 
 const PARAM = 'go';
 const STORAGE_KEY = 'pendingDeepLink';
-const VALID: DeepLink[] = ['payment', 'video'];
+const VALID = /^(payment|video|post-[1-9]\d{0,8})$/;
 
 export const deepLinkPath = (target: DeepLink | 'youtube') => `/?${PARAM}=${target}`;
 
@@ -19,7 +20,10 @@ export function redirectExternalDeepLink(): boolean {
   return true;
 }
 
-const isDeepLink = (v: string | null): v is DeepLink => !!v && (VALID as string[]).includes(v);
+const isDeepLink = (v: string | null): v is DeepLink => !!v && VALID.test(v);
+
+// 게시글 링크면 글 번호
+export const deepLinkPostSeq = (link: DeepLink | null): number | null => (link?.startsWith('post-') ? Number(link.slice('post-'.length)) : null);
 
 // 주소에서 꺼내고 주소는 정리 (새로고침해도 다시 이동하지 않도록)
 export function takeDeepLinkFromUrl(): DeepLink | null {

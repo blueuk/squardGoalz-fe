@@ -14,7 +14,7 @@ import VideoShareButton from './components/VideoShareButton';
 import PostBoard from './components/PostBoard';
 import { PermissionProvider } from './permissions';
 import PendingGate from './components/PendingGate';
-import { rememberDeepLink, takeDeepLinkFromUrl, takeRememberedDeepLink, YOUTUBE_CHANNEL_URL, type DeepLink } from './deepLink';
+import { deepLinkPostSeq, rememberDeepLink, takeDeepLinkFromUrl, takeRememberedDeepLink, YOUTUBE_CHANNEL_URL, type DeepLink } from './deepLink';
 import { showAlert } from './components/Dialog';
 import Emoji from './components/Emoji';
 
@@ -75,7 +75,7 @@ function App() {
   const [rates, setRates] = useState<Rate[]>([]);
   // 공유 링크(/?go=payment)로 들어오면 해당 화면으로. 로그인 전이면 로그인 후 이어서 엶
   const [deepLink, setDeepLink] = useState<DeepLink | null>(() => takeDeepLinkFromUrl() ?? takeRememberedDeepLink());
-  const [activeTab, setActiveTab] = useState<TabKey>(() => (deepLink === 'payment' ? 'TEAM' : deepLink === 'video' ? 'NEWS' : 'HOME'));
+  const [activeTab, setActiveTab] = useState<TabKey>(() => (deepLink === 'payment' ? 'TEAM' : deepLink === 'video' || deepLinkPostSeq(deepLink) ? 'NEWS' : 'HOME'));
   const ITEMS_PER_PAGE = 5;
 
   // 롤링(슬라이드) 상태 관리
@@ -421,7 +421,7 @@ function App() {
                   </div>
                 </div>
 
-                <PostBoard teamUid="df743e05-9440-4c1e-bfdb-fa07159ef0c9" />
+                <PostBoard teamUid="df743e05-9440-4c1e-bfdb-fa07159ef0c9" openPostSeq={deepLinkPostSeq(deepLink)} onOpened={() => setDeepLink(null)} />
               </div>
             )}
 
