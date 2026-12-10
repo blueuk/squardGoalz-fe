@@ -14,7 +14,8 @@ export type PermissionCode =
   | 'member.terminated'
   | 'score.view'
   | 'score.edit'
-  | 'auth.manage';
+  | 'auth.manage'
+  | 'post.manage'; // 관리자 전용: 공지 등록, 상단 고정, 다른 사람 글·덧글 삭제, 게시글 로그
 
 interface PermissionState {
   authCd: string | null;

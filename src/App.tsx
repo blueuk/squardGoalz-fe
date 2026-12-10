@@ -11,6 +11,7 @@ import HomeMatchCard from './components/HomeMatchCard';
 import MyTab from './components/MyTab';
 import HelpTip from './components/HelpTip';
 import VideoShareButton from './components/VideoShareButton';
+import PostBoard from './components/PostBoard';
 import { PermissionProvider } from './permissions';
 import PendingGate from './components/PendingGate';
 import { rememberDeepLink, takeDeepLinkFromUrl, takeRememberedDeepLink, YOUTUBE_CHANNEL_URL, type DeepLink } from './deepLink';
@@ -59,10 +60,10 @@ const STATUS_ICONS: Record<string, ReactNode> = {
 };
 
 // 하단 탭: 선택된 탭은 fill 아이콘
-type TabKey = 'HOME' | 'VIDEO' | 'SCHEDULE' | 'TEAM' | 'MY';
+type TabKey = 'HOME' | 'NEWS' | 'SCHEDULE' | 'TEAM' | 'MY';
 const TABS: { key: TabKey; label: string; icon: IconName }[] = [
   { key: 'HOME', label: '홈', icon: 'house' },
-  { key: 'VIDEO', label: '영상', icon: 'play-circle' },
+  { key: 'NEWS', label: '소식', icon: 'newspaper' },
   { key: 'SCHEDULE', label: '일정', icon: 'calendar-blank' },
   { key: 'TEAM', label: '팀', icon: 'users-three' },
   { key: 'MY', label: 'MY', icon: 'user-circle' },
@@ -74,7 +75,7 @@ function App() {
   const [rates, setRates] = useState<Rate[]>([]);
   // 공유 링크(/?go=payment)로 들어오면 해당 화면으로. 로그인 전이면 로그인 후 이어서 엶
   const [deepLink, setDeepLink] = useState<DeepLink | null>(() => takeDeepLinkFromUrl() ?? takeRememberedDeepLink());
-  const [activeTab, setActiveTab] = useState<'HOME' | 'VIDEO' | 'SCHEDULE' | 'TEAM' | 'MY'>(() => (deepLink === 'payment' ? 'TEAM' : deepLink === 'video' ? 'VIDEO' : 'HOME'));
+  const [activeTab, setActiveTab] = useState<TabKey>(() => (deepLink === 'payment' ? 'TEAM' : deepLink === 'video' ? 'NEWS' : 'HOME'));
   const ITEMS_PER_PAGE = 5;
 
   // 롤링(슬라이드) 상태 관리
@@ -387,7 +388,7 @@ function App() {
               </div>
             )}
 
-            {activeTab === 'VIDEO' && (
+            {activeTab === 'NEWS' && (
               <div className="section" style={{ display: 'block' }}>
                 <div className="card">
                   <div className="card-title" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
@@ -419,6 +420,8 @@ function App() {
                     )}
                   </div>
                 </div>
+
+                <PostBoard teamUid="df743e05-9440-4c1e-bfdb-fa07159ef0c9" />
               </div>
             )}
 
