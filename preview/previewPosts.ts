@@ -12,7 +12,7 @@ export function createPreviewPosts(me: () => Promise<string>, manager: boolean) 
         { option_seq: 1, content: '국밥', voters: ['예시회원', '예시회원2'] }, { option_seq: 2, content: '치킨', voters: ['예시회원3'] }, { option_seq: 3, content: '삼겹살', voters: [] }] } },
     {
       post_seq: 3, category_cd: 'free', title: '11월 MVP 어워즈 (마감된 투표 예시)', html: true,
-      content: '<p><strong><span style="color: #d92d3b; font-size: 24px">11월 MVP</span></strong>를 발표합니다!</p><p></p><p><em>기울인 글자</em>, <u>밑줄</u>, <span style="color: #1b64da">파란 글자</span>도 쓸 수 있어요.</p>',
+      content: '<p><strong><span style="color: #d92d3b; font-size: 24px">11월 MVP</span></strong>를 발표합니다!</p><p></p><p><em>기울인 글자</em>, <u>밑줄</u>, <span style="color: #1b64da">파란 글자</span>도 쓸 수 있어요.</p><blockquote><p>인용구도 됩니다.</p></blockquote><ul><li><p>점 목록</p></li><li><p><span style="background-color: #fff3bf">배경색</span></p></li></ul><hr><p style="text-align: center">가운데 정렬</p>',
       pinned: false, writer: '예시관리자', create_dt: '2026-12-02T12:00:00', update_dt: null, views: 20, likes: 5, liked: false, deleted: false,
       poll: { question: '11월 최고의 선수는?', anonymous: true, multiple: false, hide_result: true, end_dt: '2026-12-05T21:00:00', options: [
         { option_seq: 11, content: '예시선수 A', voters: ['1', '2', '3', '4', '5', '6', '7'] }, { option_seq: 12, content: '예시선수 B', voters: ['8', '9', '10', '11'] }, { option_seq: 13, content: '예시선수 C', voters: ['12'] }] },
@@ -80,6 +80,12 @@ export function createPreviewPosts(me: () => Promise<string>, manager: boolean) 
 
     async post(path: string, body: Row): Promise<unknown> {
       const name = await me();
+      if (path === '/team_post/image') {
+        const file = (body as unknown as FormData).get('file') as File;
+        const image_seq = Date.now() % 1e9;
+        await fetch(`/team_post/image/${image_seq}`, { method: 'PUT', body: file, headers: { 'Content-Type': file.type } });
+        return { image_seq };
+      }
       if (path === '/team_post/view') {
         const p = find(body.post_seq);
         if (!viewed.has(p.post_seq)) { viewed.add(p.post_seq); p.views++; }

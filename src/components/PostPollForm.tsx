@@ -3,7 +3,6 @@ import Select from './Select';
 import type { PostPollData } from './postTypes';
 
 export const OPTION_MIN = 2;
-export const OPTION_MAX = 10;
 const pad = (n: number) => String(n).padStart(2, '0');
 
 export interface PollDraft {
@@ -72,9 +71,9 @@ export default function PostPollForm({ poll, locked, onChange, onRemove }: {
           )}
         </div>
       ))}
-      {!locked && poll.options.length < OPTION_MAX && (
+      {!locked && (
         <button type="button" className="ui-btn ui-btn-md ui-btn-secondary" onClick={() => set({ options: [...poll.options, ''] })}>
-          <Icon name="plus" size={16} />항목 추가 ({poll.options.length}/{OPTION_MAX})
+          <Icon name="plus" size={16} />항목 추가
         </button>
       )}
 
