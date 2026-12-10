@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import api from '../api';
 import PostScreen from './PostScreen';
+import { RichContent } from './richText';
 import { CATEGORY_LABEL, errorText, fullDate, type PostLog } from './postTypes';
 
 const ACTION: Record<PostLog['action_cd'], { name: string; label: string }> = {
@@ -35,7 +36,7 @@ export default function PostLogScreen({ teamUid, onClose }: { teamUid: string; o
               <span className="post-log-title">{l.title}</span>
               <span className="post-log-meta">{l.worker_name} · {fullDate(l.create_dt)} · {l.category_cd ? CATEGORY_LABEL[l.category_cd] : ''} {l.post_seq}번 글</span>
             </summary>
-            <p className="post-comment-text">{l.content}</p>
+            <RichContent content={l.content ?? ''} html={l.html} />
           </details>
         ))}
     </PostScreen>

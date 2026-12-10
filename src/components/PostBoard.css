@@ -141,8 +141,102 @@
 }
 
 /* 글쓰기 */
-textarea.ui-input.ui-input.post-editor-text {
-  min-height: 45vh;
+.rich-editor {
+  border: 1px solid var(--gray-200);
+  border-radius: var(--r-12);
+  background: #fff;
+}
+
+.rich-editor:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
+}
+
+/* 긴 글을 쓸 때도 서식 버튼이 위에 남음 */
+.rich-toolbar {
+  position: sticky;
+  top: -12px; /* 화면 본문의 위 여백만큼 */
+  z-index: 1;
+  padding: 2px 0;
+  border-bottom: 1px solid var(--gray-200);
+  border-radius: var(--r-12) var(--r-12) 0 0;
+  background: #fff;
+}
+
+.rich-toolbar > div {
+  display: flex;
+  align-items: center;
+}
+
+.rich-tool {
+  flex: 0 1 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--gray-800);
+  font-family: inherit;
+  font-size: 16px;
+  font-synthesis: style;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.rich-tool.on {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.rich-tool:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.rich-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--gray-200);
+}
+
+.rich-swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--gray-800);
+}
+
+.rich-tool.on .rich-swatch {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--color-primary);
+}
+
+.rich-body {
+  position: relative;
+}
+
+.rich-placeholder {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  margin: 0;
+  color: var(--gray-400);
+  font-size: 16px;
+  line-height: 1.7;
+  pointer-events: none;
+}
+
+.post-content.rich-text {
+  min-height: 35vh;
+  margin: 0;
+  padding: 12px 14px;
+  border: none;
+  outline: none;
+  font-size: 16px; /* 아이폰 확대 방지 */
 }
 
 .post-count {
@@ -156,6 +250,11 @@ textarea.ui-input.ui-input.post-editor-text {
 .post-labels {
   display: flex;
   gap: 6px;
+}
+
+.post-count.is-over {
+  color: var(--red-500);
+  font-weight: 700;
 }
 
 .post-title {
@@ -181,6 +280,11 @@ textarea.ui-input.ui-input.post-editor-text {
   line-height: 1.7;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  font-synthesis: style; /* 한글 글꼴에 기울임이 없어 브라우저가 기울여 그리게 함 */
+}
+
+.post-content p {
+  margin: 0;
 }
 
 .post-content a,
@@ -300,9 +404,210 @@ textarea.ui-input.ui-input.post-editor-text {
   font-variant-numeric: tabular-nums;
 }
 
-.post-log .post-comment-text {
+.post-log .post-content {
   margin: 0 0 12px;
+  border: none;
   padding: 12px;
   border-radius: var(--r-12);
   background: var(--gray-50);
+}
+
+/* 투표 만들기 (글쓰기) */
+.post-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.poll-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 16px;
+  border: none;
+  border-radius: var(--r-12);
+  background: var(--gray-50);
+}
+
+.poll-form .ui-seg {
+  background: var(--gray-200);
+}
+
+.poll-form-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+  font-size: calc(var(--fs-15) * var(--scale-factor, 1));
+}
+
+.poll-form-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.poll-form-end {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.poll-form-end > input {
+  grid-column: 1 / -1;
+}
+
+.poll-note {
+  margin: 0;
+  color: var(--gray-600);
+  font-size: calc(var(--fs-13) * var(--scale-factor, 1));
+  line-height: 1.5;
+}
+
+/* 투표 (글 보기) */
+.poll {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 16px;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--r-20);
+}
+
+.poll h4 {
+  margin: 0;
+  font-size: calc(var(--fs-17) * var(--scale-factor, 1));
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.poll-options {
+  display: grid;
+  gap: 8px;
+}
+
+.poll-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--r-12);
+  background: #fff;
+  color: var(--gray-800);
+  font-family: inherit;
+  font-size: calc(var(--fs-15) * var(--scale-factor, 1));
+  font-weight: 600;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.poll-option.on {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.poll-option:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.poll-mark {
+  flex: 0 0 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--gray-400);
+  border-radius: 50%;
+  background: #fff;
+  color: #fff;
+}
+
+.poll-mark.is-box {
+  border-radius: var(--r-6);
+}
+
+.poll-option.on .poll-mark {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+}
+
+.poll-results {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.poll-results li > div {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--gray-800);
+  font-size: calc(var(--fs-15) * var(--scale-factor, 1));
+  font-weight: 600;
+}
+
+.poll-results li > div > span {
+  overflow-wrap: anywhere;
+}
+
+.poll-results .mine .icon {
+  color: var(--color-primary);
+}
+
+.poll-results b {
+  flex-shrink: 0;
+  margin-left: auto;
+  font-size: calc(var(--fs-13) * var(--scale-factor, 1));
+  font-variant-numeric: tabular-nums;
+}
+
+.poll-bar,
+.poll-bar > i {
+  display: block;
+  height: 8px;
+  border-radius: var(--r-full);
+}
+
+.poll-bar {
+  margin-top: 6px;
+  overflow: hidden;
+  background: var(--gray-100);
+}
+
+.poll-bar > i {
+  background: var(--gray-400);
+}
+
+.poll-results .mine .poll-bar > i {
+  background: var(--color-primary);
+}
+
+.poll-results p {
+  margin: 5px 0 0;
+  color: var(--gray-600);
+  font-size: calc(var(--fs-12) * var(--scale-factor, 1));
+  line-height: 1.5;
+}
+
+.poll-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.poll-actions > .ui-btn {
+  flex: 1;
 }
