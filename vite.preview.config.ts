@@ -1,5 +1,5 @@
 // 배포 전 로컬 미리보기: npm run preview:local
-// 운영 서버 데이터를 읽되 로그인은 가짜(?role=admin / ?role=user), 저장은 서버로 보내지 않음 (preview/previewApi.ts)
+// 로그인은 가짜(?role=admin / ?role=user), 팀 데이터는 가상의 팀, 저장은 서버로 보내지 않음 (preview/previewApi.ts)
 import { defineConfig, mergeConfig } from 'vite'
 import path from 'path'
 import baseConfig from './vite.config.ts'
