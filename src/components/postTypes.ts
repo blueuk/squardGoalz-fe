@@ -17,6 +17,20 @@ export interface PostSummary {
   view_count: number;
   like_count: number;
   comment_count: number;
+  has_poll: boolean;
+}
+
+export interface PostPollData {
+  question: string;
+  anonymous: boolean;
+  multiple: boolean;
+  hide_result: boolean; // 마감 전 결과 숨김
+  end_dt: string;
+  closed: boolean;
+  result_visible: boolean;
+  voter_count: number;
+  my_options: number[];
+  options: { option_seq: number; content: string; count: number | null; voters: string[] }[]; // 숨김이면 count 없음, 익명이면 voters 빈 목록
 }
 
 export interface PostComment {
@@ -33,6 +47,8 @@ export interface PostComment {
 
 export interface PostDetailData extends PostSummary {
   content: string;
+  html: boolean; // true: 서식 있는 본문
+  poll: PostPollData | null;
   liked: boolean;
   can_edit: boolean;
   can_delete: boolean;
@@ -47,6 +63,7 @@ export interface PostLog {
   category_cd: PostCategory | null;
   title: string | null;
   content: string | null;
+  html: boolean;
   worker_name: string;
   create_dt: string;
 }

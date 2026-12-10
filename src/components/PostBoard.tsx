@@ -1,12 +1,20 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import api from '../api';
 import Icon from './Icon';
 import PostDetail from './PostDetail';
-import PostEditor from './PostEditor';
 import PostLogScreen from './PostLogScreen';
+import PostScreen from './PostScreen';
+import { showAlert } from './Dialog';
 import { usePermission } from '../permissions';
 import { CATEGORY_LABEL, shortDate, type PostCategory, type PostDetailData, type PostSummary } from './postTypes';
 import './PostBoard.css';
+
+// 에디터는 글을 쓸 때만 내려받음. 앱을 열어 둔 사이 새 버전이 배포되면 옛 파일이 없어져 실패하므로 새로고침으로 최신 버전을 받게 함
+const PostEditor = lazy(() => import('./PostEditor').catch(async () => {
+  await showAlert('글쓰기 화면을 불러오지 못했습니다. 앱을 새로고침합니다.');
+  window.location.reload();
+  return new Promise<never>(() => {});
+}));
 
 type Filter = PostCategory | 'all';
 type Screen = { type: 'detail'; seq: number } | { type: 'edit'; post?: PostDetailData } | { type: 'log' };
@@ -97,6 +105,7 @@ export default function PostBoard({ teamUid }: { teamUid: string }) {
                 <span className="post-row-title">
                   {p.pinned && <Icon name="push-pin" weight="fill" size={16} title="상단 고정" />}
                   {p.category_cd === 'notice' && <span className="ui-label is-info">공지</span>}
+                  {p.has_poll && <span className="ui-label">투표</span>}
                   <span className="post-row-text">{p.title}</span>
                 </span>
                 <span className="post-row-meta">
@@ -121,12 +130,14 @@ export default function PostBoard({ teamUid }: { teamUid: string }) {
         <PostDetail postSeq={screen.seq} onClose={backToList} onEdit={post => setScreen({ type: 'edit', post })} />
       )}
       {screen?.type === 'edit' && (
-        <PostEditor
-          teamUid={teamUid}
-          post={screen.post}
-          onClose={() => setScreen(screen.post ? { type: 'detail', seq: screen.post.post_seq } : null)}
-          onSaved={seq => setScreen({ type: 'detail', seq })}
-        />
+        <Suspense fallback={<PostScreen title="글쓰기" onClose={() => setScreen(null)}><p className="post-empty">에디터를 불러오는 중...</p></PostScreen>}>
+          <PostEditor
+            teamUid={teamUid}
+            post={screen.post}
+            onClose={() => setScreen(screen.post ? { type: 'detail', seq: screen.post.post_seq } : null)}
+            onSaved={seq => setScreen({ type: 'detail', seq })}
+          />
+        </Suspense>
       )}
       {screen?.type === 'log' && <PostLogScreen teamUid={teamUid} onClose={() => setScreen(null)} />}
     </div>

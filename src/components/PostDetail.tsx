@@ -1,15 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import api from '../api';
 import Icon from './Icon';
+import PostPoll from './PostPoll';
 import PostScreen from './PostScreen';
+import { RichContent, linkify } from './richText';
 import { showAlert, showConfirm } from './Dialog';
 import { CATEGORY_LABEL, COMMENT_MAX, errorText, fullDate, type PostComment, type PostDetailData } from './postTypes';
-
-// 본문의 인터넷 주소를 누를 수 있는 링크로 (http·https 만)
-const URL_RE = /(https?:\/\/[^\s<>"']+)/g;
-const linkify = (text: string) => text.split(URL_RE).map((part, i) => (
-  i % 2 ? <a key={i} href={part} target="_blank" rel="noopener noreferrer">{part}</a> : part
-));
 
 function LikeButton({ liked, count, onClick, label }: { liked: boolean; count: number; onClick: () => void; label: string }) {
   return (
@@ -19,7 +15,7 @@ function LikeButton({ liked, count, onClick, label }: { liked: boolean; count: n
   );
 }
 
-// 글 보기: 본문 · 좋아요 · 덧글
+// 글 보기: 본문 · 투표 · 좋아요 · 덧글
 export default function PostDetail({ postSeq, onClose, onEdit }: {
   postSeq: number;
   onClose: () => void;
@@ -70,6 +66,11 @@ export default function PostDetail({ postSeq, onClose, onEdit }: {
       ? { ...prev, ...state }
       : { ...prev, comments: prev.comments.map(c => (c.comment_seq === seq ? { ...c, ...state } : c)) }));
   }, '좋아요를 반영하지 못했습니다.');
+
+  const vote = (optionSeqs: number[]) => run(async () => {
+    const { data } = await api.post('/team_post/poll/vote', { post_seq: postSeq, option_seqs: optionSeqs });
+    setPost(prev => prev && { ...prev, poll: data });
+  }, '투표하지 못했습니다.');
 
   const togglePin = (pin: boolean) => run(async () => {
     await api.post('/team_post/pin', { post_seq: postSeq, pin });
@@ -132,7 +133,8 @@ export default function PostDetail({ postSeq, onClose, onEdit }: {
             <span>조회 {post.view_count}명</span>
           </div>
           {post.update_dt && <p className="post-edited">{fullDate(post.update_dt)} 수정됨</p>}
-          <div className="post-content">{linkify(post.content)}</div>
+          <RichContent content={post.content} html={post.html} />
+          {post.poll && <PostPoll poll={post.poll} busy={busy} onVote={vote} />}
 
           <div className="post-actions">
             <LikeButton liked={post.liked} count={post.like_count} label="게시글" onClick={() => toggleLike('post', post.post_seq, !post.liked)} />

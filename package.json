@@ -11,6 +11,11 @@
     "preview:local": "vite --config vite.preview.config.ts"
   },
   "dependencies": {
+    "@tiptap/core": "3.35.0",
+    "@tiptap/extension-text-style": "3.35.0",
+    "@tiptap/pm": "3.35.0",
+    "@tiptap/react": "3.35.0",
+    "@tiptap/starter-kit": "3.35.0",
     "axios": "^1.20.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
