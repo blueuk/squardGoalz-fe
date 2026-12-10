@@ -113,6 +113,11 @@ export function createPreviewTeam(userid: string, admin: boolean) {
       { team_uid: TEAM_UID, payment_cd: '01', team_account_seq: 1, amount: '10000' },
       { team_uid: TEAM_UID, payment_cd: '02', team_account_seq: 2, amount: '5000' },
     ],
+    // 가입 승인 대기: 명단에 같은 이름이 있는 회원과 없는 회원
+    '/team_member/pending/search': () => [
+      { userid: 'preview-pending-1', username: '최보기', nickname: '보기', phone: '01000009001', create_dt: '2026-12-09T20:11:00' },
+      { userid: 'preview-pending-2', username: '한가상', nickname: '한가상', phone: '01000009002', create_dt: '2026-12-10T08:30:00' },
+    ],
     '/user/get': () => members.filter(m => m.user_id).map((m, i) => ({
       userid: m.user_id, username: m.member_name, phone: `0100000${String(i + 1).padStart(4, '0')}`, auth_cd: m === me ? (admin ? '01' : '02') : '02',
     })),

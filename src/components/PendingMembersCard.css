@@ -79,6 +79,7 @@
 
 .pending-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.35rem;
   flex: 1 1 15rem;
@@ -86,16 +87,10 @@
   min-width: 0;
 }
 
-.pending-actions select {
-  flex: 1 1 auto;
-  width: auto;
+/* 누구에게 연결하는지 잘리지 않게 선택칸이 한 줄을 다 쓰고 버튼은 아랫줄 */
+.pending-actions .ui-select {
+  flex: 1 1 100%;
   min-width: 0;
-  max-width: 12rem;
   margin: 0;
-  padding: 0.45rem 0.5rem;
-  border: 1px solid #e5e8eb;
-  border-radius: 8px;
-  background: #fff;
-  font-size: 13px;
 }
 

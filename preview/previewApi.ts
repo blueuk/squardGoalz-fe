@@ -49,7 +49,7 @@ const api = {
   async post(url: string, body?: unknown) {
     if (url.startsWith('/team_post/')) return ok(await posts.post(url, body as Record<string, unknown>));
     console.info('[미리보기] 저장하지 않음:', url, body);
-    return ok({ message: '(미리보기) 저장하지 않음', version: String(Date.now()), linked: true });
+    return ok({ message: '(미리보기) 저장하지 않음', version: String(Date.now()) });
   },
 };
 

@@ -225,12 +225,10 @@ function App() {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     try {
-      const res = await api.post('/login/register', formData, {
+      await api.post('/login/register', formData, {
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
       });
-      await showAlert(res.data?.linked
-        ? '회원가입이 완료되었습니다!'
-        : '회원가입이 완료되었습니다.\n관리자가 가입을 승인하면 이용할 수 있습니다.');
+      await showAlert('회원가입이 완료되었습니다.\n관리자가 가입을 승인하면 이용할 수 있습니다.');
       window.location.href = '/';
     } catch (error: any) {
       showAlert(error.response?.data?.detail || '회원가입 중 오류가 발생했습니다.');
